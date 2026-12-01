@@ -40,6 +40,23 @@ const mediaFilter = (
   }
 };
 
+const voiceNoteFilter = (
+  _req: Request,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback,
+) => {
+  const mimeType = file.mimetype.split(";")[0].toLowerCase();
+  if (
+    ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav"].includes(
+      mimeType,
+    )
+  ) {
+    cb(null, true);
+  } else {
+    cb(new Error("Voice notes must be WebM, MP4, Ogg, MP3, or WAV audio."));
+  }
+};
+
 export const uploadImage = multer({
   storage,
   fileFilter: imageFilter,
@@ -50,6 +67,12 @@ export const uploadMedia = multer({
   storage,
   fileFilter: mediaFilter,
   limits: { fileSize: MAX_VIDEO_SIZE },
+});
+
+export const uploadVoiceNote = multer({
+  storage,
+  fileFilter: voiceNoteFilter,
+  limits: { fileSize: 3 * 1024 * 1024 },
 });
 
 export const uploadReceipt = multer({

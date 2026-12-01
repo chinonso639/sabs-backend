@@ -12,6 +12,7 @@ import {
   getMyProfile,
   createMyProfile,
   uploadMyGallery,
+  uploadMyVoiceNote,
   getBoostStatus,
   createBoostRequest,
   uploadBoostReceipt,
@@ -21,7 +22,11 @@ import {
 } from "../controllers/profileController";
 import { optionalAuth, protect } from "../middleware/auth";
 import { adminProtect } from "../middleware/adminAuth";
-import { uploadImage, uploadMedia } from "../middleware/upload";
+import {
+  uploadImage,
+  uploadMedia,
+  uploadVoiceNote,
+} from "../middleware/upload";
 import { validate } from "../middleware/validate";
 import { generalLimiter } from "../middleware/rateLimiter";
 
@@ -43,6 +48,12 @@ router.post(
   protect,
   uploadMedia.array("media", 20),
   uploadMyGallery,
+);
+router.post(
+  "/mine/voice-note",
+  protect,
+  uploadVoiceNote.single("voiceNote"),
+  uploadMyVoiceNote,
 );
 
 router.get("/:id", generalLimiter, optionalAuth, getProfile);

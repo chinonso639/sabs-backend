@@ -20,6 +20,9 @@ export interface ICompanionProfile extends Document {
   whatsappNumber: string;
   profileImage: string;
   profileImageKey: string;
+  voiceNoteUrl?: string;
+  voiceNoteKey?: string;
+  voiceNoteDurationSeconds?: number;
   coverImage?: string;
   coverImageKey?: string;
   gallery: IMediaItem[];
@@ -61,6 +64,9 @@ const companionProfileSchema = new Schema<ICompanionProfile>(
     whatsappNumber: { type: String, required: true },
     profileImage: { type: String, required: true },
     profileImageKey: { type: String, required: true },
+    voiceNoteUrl: { type: String, default: "" },
+    voiceNoteKey: { type: String, default: "" },
+    voiceNoteDurationSeconds: { type: Number, default: 0 },
     coverImage: { type: String, default: "" },
     coverImageKey: { type: String, default: "" },
     gallery: [mediaItemSchema],
@@ -106,6 +112,7 @@ companionProfileSchema.set("toJSON", {
       ret.whatsappNumber = undefined;
     }
     ret.profileImageKey = undefined;
+      ret.voiceNoteKey = undefined;
     ret.coverImageKey = undefined;
     if (ret.gallery) {
       ret.gallery = ret.gallery.map((item: IMediaItem) => {

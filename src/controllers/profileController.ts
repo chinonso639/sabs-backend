@@ -96,6 +96,54 @@ export const createMyProfile = async (
   res.status(201).json({ success: true, data: { profile } });
 };
 
+export const uploadMyVoiceNote = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const user = req.user!;
+  const file = req.file;
+  const durationSeconds = Number(req.body.durationSeconds);
+
+  if (!file) throw createError("A voice recording is required.", 400);
+  if (
+    !Number.isInteger(durationSeconds) ||
+    durationSeconds < 1 ||
+    durationSeconds > 30
+  ) {
+    throw createError("Voice notes must be between 1 and 30 seconds.", 400);
+  }
+
+  const profile = await CompanionProfile.findOne({ createdBy: user._id });
+  if (!profile) throw createError("Profile not found.", 404);
+
+  const mimeType = file.mimetype.split(";")[0].toLowerCase();
+  const { url, key } = await uploadToB2(
+    file.buffer,
+    mimeType,
+    "voice-notes",
+  );
+  const previousKey = profile.voiceNoteKey;
+  profile.voiceNoteUrl = url;
+  profile.voiceNoteKey = key;
+  profile.voiceNoteDurationSeconds = durationSeconds;
+  await profile.save();
+
+  if (previousKey) {
+    await deleteFromB2(previousKey).catch((error) => {
+      console.error("[Profiles] Could not delete replaced voice note:", error);
+    });
+  }
+
+  res.json({
+    success: true,
+    message: "Voice note saved.",
+    data: {
+      voiceNoteUrl: profile.voiceNoteUrl,
+      voiceNoteDurationSeconds: profile.voiceNoteDurationSeconds,
+    },
+  });
+};
+
 // Helper function to calculate profile completeness
 function calculateCompleteness(data: {
   fullBio: string;
@@ -204,7 +252,9 @@ export const getProfiles = async (
       .sort(sortQuery)
       .skip(skip)
       .limit(limitNum)
-      .select("-whatsappNumber -profileImageKey -coverImageKey -gallery.key"),
+      .select(
+        "-whatsappNumber -profileImageKey -voiceNoteKey -coverImageKey -gallery.key",
+      ),
     CompanionProfile.countDocuments(filter),
   ]);
 
@@ -450,6 +500,7 @@ export const deleteProfile = async (
   // Delete media from B2
   const keysToDelete = [
     profile.profileImageKey,
+    profile.voiceNoteKey,
     profile.coverImageKey,
     ...profile.gallery.map((g) => g.key),
   ].filter(Boolean);

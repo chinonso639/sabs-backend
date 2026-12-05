@@ -17,6 +17,7 @@ export interface ICompanionProfile extends Document {
   fullBio: string;
   interests: string[];
   availability: string;
+  isAvailableToday: boolean;
   whatsappNumber: string;
   profileImage: string;
   profileImageKey: string;
@@ -61,6 +62,7 @@ const companionProfileSchema = new Schema<ICompanionProfile>(
     fullBio: { type: String, maxlength: 2000, default: "" },
     interests: [{ type: String, trim: true }],
     availability: { type: String, default: "Weekdays & Weekends" },
+    isAvailableToday: { type: Boolean, default: true },
     whatsappNumber: { type: String, required: true },
     profileImage: { type: String, required: true },
     profileImageKey: { type: String, required: true },

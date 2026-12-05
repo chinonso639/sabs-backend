@@ -30,6 +30,19 @@ export const getMyProfile = async (
   res.json({ success: true, data: { profile: profile ?? null } });
 };
 
+export const setMyAvailability = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const profile = await CompanionProfile.findOne({ createdBy: req.user!._id });
+  if (!profile) throw createError("Profile not found.", 404);
+
+  profile.isAvailableToday = req.body.isAvailableToday;
+  await profile.save();
+
+  res.json({ success: true, data: { profile } });
+};
+
 // ── Create My Profile (creator) ───────────────────────────────────────────────
 export const createMyProfile = async (
   req: Request,

@@ -10,6 +10,7 @@ import {
   uploadGalleryMedia,
   deleteGalleryItem,
   getMyProfile,
+  setMyAvailability,
   createMyProfile,
   uploadMyGallery,
   uploadMyVoiceNote,
@@ -37,6 +38,13 @@ router.get("/", generalLimiter, optionalAuth, getProfiles);
 
 // Creator routes (logged-in creator managing their own profile)
 router.get("/mine", protect, getMyProfile);
+router.put(
+  "/mine/availability",
+  protect,
+  [body("isAvailableToday").isBoolean()],
+  validate,
+  setMyAvailability,
+);
 router.post(
   "/mine",
   protect,
